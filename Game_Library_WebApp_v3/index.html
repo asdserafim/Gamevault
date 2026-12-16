@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameVault - Библиотека игр с тегами и жанрами</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">GV</span>
+        <span>GameVault</span>
+      </a>
+      <nav aria-label="Основная навигация">
+        <ul class="nav-list">
+          <li><a href="#top" class="active">Главная</a></li>
+          <li><a href="#catalog">Каталог</a></li>
+          <li id="cabinetNavItem" class="hidden"><a href="#cabinet">Личный кабинет</a></li>
+          <li><a href="#contacts">Контакты</a></li>
+          <li id="adminNavItem" class="hidden"><a href="admin.html">Админ-панель</a></li>
+        </ul>
+      </nav>
+      <div class="auth-controls">
+        <span id="userStatusText" class="user-status">Гость</span>
+        <button type="button" id="openAuthBtn" class="btn btn-sm btn-primary">Войти / Регистрация</button>
+        <button type="button" id="logoutBtn" class="btn btn-sm hidden">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <div>
+            <span class="hero-eyebrow">Облачный каталог видеоигр</span>
+            <h1>Библиотека игр с тегами, жанрами и сортировкой</h1>
+            <p>
+              Просматривайте каталог игр, фильтруйте по жанрам, платформам и тегам, добавляйте карточки
+              с обложками и управляйте своими записями в личном кабинете на базе Firebase Firestore.
+            </p>
+            <div class="auth-controls">
+              <a href="#catalog" class="btn btn-primary">Открыть каталог</a>
+              <button type="button" id="openAddGameBtn" class="btn hidden">+ Добавить игру</button>
+              <a href="#cabinet" id="heroCabinetBtn" class="btn hidden">Личный кабинет</a>
+            </div>
+          </div>
+
+          <div class="hero-stats" aria-label="Сводка по библиотеке">
+            <div class="stat-tile">
+              <div class="stat-value" id="statTotalGames">0</div>
+              <div class="stat-label">Игр в библиотеке</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="statAvgRating">0.0</div>
+              <div class="stat-label">Средний рейтинг</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value">6</div>
+              <div class="stat-label">Основных жанров</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value">4</div>
+              <div class="stat-label">Категории платформ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section-block">
+      <div class="container">
+        <div class="section-header-row">
+          <h2 class="section-heading">Каталог игр</h2>
+          <span id="catalogCounter" class="catalog-counter">Загрузка каталога...</span>
+        </div>
+
+        <div class="filters-box" aria-label="Фильтры и сортировка каталога">
+          <div class="form-field">
+            <label for="searchInput">Поиск по названию</label>
+            <input type="text" id="searchInput" placeholder="Например: Witcher, Hades..." />
+          </div>
+
+          <div class="form-field">
+            <label for="genreSelect">Жанр</label>
+            <select id="genreSelect">
+              <option value="all">Все жанры</option>
+              <option value="RPG">RPG</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Shooter">Shooter</option>
+              <option value="Indie">Indie</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="categorySelect">Категория (платформа)</label>
+            <select id="categorySelect">
+              <option value="all">Все категории</option>
+              <option value="PC">PC</option>
+              <option value="PlayStation">PlayStation</option>
+              <option value="Xbox">Xbox</option>
+              <option value="Nintendo Switch">Nintendo Switch</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="sortSelect">Сортировка</label>
+            <select id="sortSelect">
+              <option value="title-asc">По названию (А - Я)</option>
+              <option value="rating-desc">По рейтингу (сначала высокий)</option>
+              <option value="rating-asc">По рейтингу (сначала низкий)</option>
+            </select>
+          </div>
+
+          <div class="tags-bar" id="tagsFilterBar">
+            <span class="tags-label">Теги:</span>
+            <button type="button" class="tag-btn active" data-tag="all">Все теги</button>
+            <button type="button" class="tag-btn" data-tag="одиночная">одиночная</button>
+            <button type="button" class="tag-btn" data-tag="кооператив">кооператив</button>
+            <button type="button" class="tag-btn" data-tag="открытый мир">открытый мир</button>
+            <button type="button" class="tag-btn" data-tag="сюжет">сюжет</button>
+            <button type="button" class="tag-btn" data-tag="соревновательная">соревновательная</button>
+          </div>
+        </div>
+
+        <div id="catalogMessage" class="message-box hidden"></div>
+        <div id="gamesGrid" class="games-grid"></div>
+      </div>
+    </section>
+
+    <!-- Личный кабинет авторизованного пользователя -->
+    <section id="cabinet" class="section-block hidden">
+      <div class="container">
+        <div class="section-header-row">
+          <h2 class="section-heading">Личный кабинет пользователя</h2>
+          <button type="button" id="cabinetAddGameBtn" class="btn btn-sm btn-primary">+ Добавить игру</button>
+        </div>
+
+        <div class="cabinet-card">
+          <div class="cabinet-top">
+            <div class="cabinet-profile">
+              <p><strong>Аккаунт:</strong> <span id="cabinetUserEmail">-</span></p>
+              <p><strong>Добавлено вами игр:</strong> <span id="cabinetGamesCount">0</span></p>
+            </div>
+          </div>
+
+          <div id="cabinetMessage" class="message-box hidden"></div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Название</th>
+                  <th>Жанр</th>
+                  <th>Категория</th>
+                  <th>Рейтинг</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="cabinetGamesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="section-block">
+      <div class="container">
+        <div class="section-header-row">
+          <h2 class="section-heading">Контакты и сведения о проекте</h2>
+        </div>
+        <div class="info-card">
+          <p><strong>Дисциплина:</strong> Проектирование и разработка веб-приложений (МДК 09.01)</p>
+          <p><strong>Контактный email:</strong> qweasdczx@gmail</p>
+          <p><strong>Репозиторий GitHub:</strong> https://github.com/asdserafim/Gamevault/tree/main</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>GameVault - Библиотека игр с тегами и жанрами. Курсовой проект, 2026.</p>
+    </div>
+  </footer>
+
+  <!-- Модальное окно входа и регистрации -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Авторизация пользователя</h3>
+        <button type="button" id="closeAuthModalBtn" class="btn btn-sm">Закрыть</button>
+      </div>
+      <div id="authMessage" class="message-box hidden"></div>
+      <form id="authForm" class="modal-form">
+        <div class="form-field">
+          <label for="authEmail">Электронная почта</label>
+          <input type="email" id="authEmail" required placeholder="user@example.com" />
+        </div>
+        <div class="form-field">
+          <label for="authPassword">Пароль (не менее 6 символов)</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Введите пароль" />
+        </div>
+        <div class="auth-controls">
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary">Войти</button>
+          <button type="button" id="registerBtn" class="btn">Зарегистрироваться</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно добавления и редактирования игры (с загрузкой файла обложки или URL) -->
+  <div id="gameFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameFormModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="gameFormModalTitle">Добавить игру в библиотеку</h3>
+        <button type="button" id="closeGameFormModalBtn" class="btn btn-sm">Закрыть</button>
+      </div>
+      <div id="gameFormMessage" class="message-box hidden"></div>
+      <form id="gameEditorForm" class="modal-form">
+        <input type="hidden" id="modalEditGameId" />
+
+        <div class="form-field">
+          <label for="gameTitleInput">Название игры</label>
+          <input type="text" id="gameTitleInput" required />
+        </div>
+
+        <div class="form-field">
+          <label for="gameGenreInput">Жанр</label>
+          <select id="gameGenreInput" required>
+            <option value="RPG">RPG</option>
+            <option value="Action">Action</option>
+            <option value="Strategy">Strategy</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Shooter">Shooter</option>
+            <option value="Indie">Indie</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="gameCategoryInput">Категория (платформа)</label>
+          <select id="gameCategoryInput" required>
+            <option value="PC">PC</option>
+            <option value="PlayStation">PlayStation</option>
+            <option value="Xbox">Xbox</option>
+            <option value="Nintendo Switch">Nintendo Switch</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="gameTagsInput">Теги (через запятую)</label>
+          <input type="text" id="gameTagsInput" placeholder="одиночная, сюжет, открытый мир" />
+        </div>
+
+        <div class="form-field">
+          <label for="gameRatingInput">Рейтинг (от 1 до 10)</label>
+          <input type="number" id="gameRatingInput" min="1" max="10" step="0.1" required value="8.5" />
+        </div>
+
+        <div class="form-field">
+          <label for="gameCoverFileInput">Загрузить обложку с устройства (файл изображения)</label>
+          <input type="file" id="gameCoverFileInput" accept="image/*" />
+        </div>
+
+        <div class="form-field">
+          <label for="gameImageInput">Или указать ссылку на обложку (URL)</label>
+          <input type="text" id="gameImageInput" placeholder="https://example.com/cover.jpg" />
+          <img id="coverPreviewImg" class="cover-preview hidden" alt="Предпросмотр обложки" />
+        </div>
+
+        <div class="form-field">
+          <label for="gameDescInput">Описание</label>
+          <textarea id="gameDescInput" rows="3" placeholder="Краткое описание игры..."></textarea>
+        </div>
+
+        <button type="submit" id="submitGameFormBtn" class="btn btn-primary">Сохранить игру</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно просмотра подробной информации об игре -->
+  <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detailsTitle">Карточка игры</h3>
+        <button type="button" id="closeDetailsModalBtn" class="btn btn-sm">Закрыть</button>
+      </div>
+      <div id="detailsContent" class="modal-form"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/script.js"></script>
+</body>
+</html>
